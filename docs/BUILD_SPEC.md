@@ -1,6 +1,6 @@
 # Build spec
 
-The original instructions given to Claude Code to build this project.
+The original build instructions for this project.
 
 
 **Goal:** a complete, working, polished project that the author will **learn by reading backwards from the finished code**, then defend in an interview. Build everything. Keep the backend thin and simple. Put the effort into a clean, professional frontend. Do not add libraries, layers or features beyond this spec.
