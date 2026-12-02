@@ -1,0 +1,104 @@
+{
+  "plan_id": "ACME01",
+  "sponsor_name": "Acme Manufacturing Ltd.",
+  "plan_type": "DC Pension Plan",
+  "default_fund": "BAL_MOD",
+  "mer_as_of": null,
+  "rules": {
+    "max_excess_shortfall_3y": -0.005,
+    "max_sharpe_shortfall_3y": -0.2,
+    "max_mer": 0.0075
+  },
+  "lineup": [
+    {
+      "fund_code": "MM",
+      "name": "Money Market Fund",
+      "asset_class": "Cash",
+      "proxy_ticker": "CASH.TO",
+      "benchmark_ticker": "CASH.TO",
+      "mer": null,
+      "mer_source": null,
+      "fees_only": true
+    },
+    {
+      "fund_code": "CDN_BOND",
+      "name": "Canadian Bond Fund",
+      "asset_class": "Fixed Income",
+      "proxy_ticker": "ZAG.TO",
+      "benchmark_ticker": "XBB.TO",
+      "mer": null,
+      "mer_source": null,
+      "fees_only": false
+    },
+    {
+      "fund_code": "CDN_EQ",
+      "name": "Canadian Equity Fund",
+      "asset_class": "Canadian Equity",
+      "proxy_ticker": "XIU.TO",
+      "benchmark_ticker": "XIC.TO",
+      "mer": null,
+      "mer_source": null,
+      "fees_only": false
+    },
+    {
+      "fund_code": "US_EQ",
+      "name": "US Equity Fund",
+      "asset_class": "US Equity",
+      "proxy_ticker": "VFV.TO",
+      "benchmark_ticker": "XUS.TO",
+      "mer": null,
+      "mer_source": null,
+      "fees_only": false
+    },
+    {
+      "fund_code": "INTL_EQ",
+      "name": "International Equity Fund",
+      "asset_class": "International Equity",
+      "proxy_ticker": "XEF.TO",
+      "benchmark_ticker": "ZEA.TO",
+      "mer": null,
+      "mer_source": null,
+      "fees_only": false
+    },
+    {
+      "fund_code": "BAL_CONS",
+      "name": "Conservative Portfolio",
+      "asset_class": "Asset Allocation",
+      "proxy_ticker": "VCNS.TO",
+      "benchmark_ticker": "XCNS.TO",
+      "mer": null,
+      "mer_source": null,
+      "fees_only": false
+    },
+    {
+      "fund_code": "BAL_MOD",
+      "name": "Balanced Portfolio",
+      "asset_class": "Asset Allocation",
+      "proxy_ticker": "VBAL.TO",
+      "benchmark_ticker": "XBAL.TO",
+      "mer": null,
+      "mer_source": null,
+      "fees_only": false
+    },
+    {
+      "fund_code": "BAL_GROWTH",
+      "name": "Growth Portfolio",
+      "asset_class": "Asset Allocation",
+      "proxy_ticker": "VGRO.TO",
+      "benchmark_ticker": "XGRO.TO",
+      "mer": null,
+      "mer_source": null,
+      "fees_only": false
+    },
+    {
+      "fund_code": "ALL_EQ",
+      "name": "All-Equity Portfolio",
+      "asset_class": "Asset Allocation",
+      "proxy_ticker": "VEQT.TO",
+      "benchmark_ticker": "XEQT.TO",
+      "mer": null,
+      "mer_source": null,
+      "fees_only": false
+    }
+  ]
+}
