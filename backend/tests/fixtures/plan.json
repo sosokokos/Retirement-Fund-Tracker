@@ -1,0 +1,41 @@
+{
+  "plan_id": "TEST01",
+  "sponsor_name": "Test Sponsor Ltd.",
+  "plan_type": "DC Pension Plan",
+  "default_fund": "GOOD_FUND",
+  "mer_as_of": "2026-12-01",
+  "rules": {
+    "max_excess_shortfall_3y": -0.005,
+    "max_sharpe_shortfall_3y": -0.2,
+    "max_mer": 0.0075
+  },
+  "lineup": [
+    {
+      "fund_code": "GOOD_FUND",
+      "name": "Good Fund",
+      "asset_class": "Canadian Equity",
+      "proxy_ticker": "GOOD.TO",
+      "benchmark_ticker": "BENCH.TO",
+      "mer": 0.0025,
+      "fees_only": false
+    },
+    {
+      "fund_code": "BAD_FUND",
+      "name": "Bad Fund",
+      "asset_class": "US Equity",
+      "proxy_ticker": "BAD.TO",
+      "benchmark_ticker": "BENCH.TO",
+      "mer": 0.015,
+      "fees_only": false
+    },
+    {
+      "fund_code": "MM",
+      "name": "Money Market Fund",
+      "asset_class": "Cash",
+      "proxy_ticker": "CASHY.TO",
+      "benchmark_ticker": "CASHY.TO",
+      "mer": null,
+      "fees_only": true
+    }
+  ]
+}
