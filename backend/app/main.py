@@ -9,7 +9,7 @@ Endpoints:
     GET /api/plan                     sponsor info + the quarter-ends you can pick
     GET /api/lineup?as_of=...         every fund's numbers, status and reasons
     GET /api/history/{fund_code}      fund vs benchmark rebased to 100 (for the chart)
-    GET /api/report.pptx?as_of=...    the Plan Review PowerPoint (added in a later step)
+    GET /api/report.pptx?as_of=...    the Plan Review PowerPoint 
 
 Called by: uvicorn (the web server), frontend/src/api.js, tests/test_api.py.
 """
@@ -17,11 +17,12 @@ Called by: uvicorn (the web server), frontend/src/api.js, tests/test_api.py.
 from datetime import date
 
 import pandas as pd
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.data import is_quarter_end, last_quarter_end, load_plan, load_prices, recent_quarter_ends
 from app.metrics import annualized_return, annualized_volatility, sharpe_ratio, trailing_window
+from app.report import build_report
 from app.rules import evaluate_fund
 
 app = FastAPI(title="Fund Lineup Monitor")
@@ -202,3 +203,15 @@ def get_history(fund_code: str, as_of: date | None = None, years: int = Query(3,
         "fund": [round(value, 2) for value in both["fund"] / both["fund"].iloc[0] * 100],
         "benchmark": [round(value, 2) for value in both["bench"] / both["bench"].iloc[0] * 100],
     }
+
+
+@app.get("/api/report.pptx")
+def get_report(as_of: date | None = None):
+    """Download the 4-slide Plan Review PowerPoint for one quarter-end."""
+    as_of = parse_as_of(as_of)
+    deck_bytes = build_report(build_lineup(as_of), load_plan())
+    return Response(
+        content=deck_bytes,
+        media_type="application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        headers={"Content-Disposition": f'attachment; filename="Plan Review {as_of}.pptx"'},
+    )

@@ -5,7 +5,10 @@ Uses the fixture data in tests/fixtures/ (see conftest.py).
 Run with:  cd backend && pytest tests/test_api.py -v
 """
 
+from io import BytesIO
+
 from fastapi.testclient import TestClient
+from pptx import Presentation
 
 from app.main import app
 
@@ -102,3 +105,20 @@ def test_history_unknown_fund_is_404():
 def test_history_rejects_bad_years_and_date():
     assert client.get("/api/history/BAD_FUND?years=9").status_code == 422
     assert client.get("/api/history/BAD_FUND?as_of=2026-09-29").status_code == 422
+
+
+def test_report_is_a_valid_four_slide_deck():
+    response = client.get("/api/report.pptx?as_of=2026-09-30")
+    assert response.status_code == 200
+    assert response.headers["content-type"].endswith("presentationml.presentation")
+    assert "attachment" in response.headers["content-disposition"]
+
+    deck = Presentation(BytesIO(response.content))
+    assert len(deck.slides) == 4
+    # Slide 2 has a native table (header + 3 funds); slide 3 has a native chart.
+    assert any(shape.has_table and len(shape.table.rows) == 4 for shape in deck.slides[1].shapes)
+    assert any(shape.has_chart for shape in deck.slides[2].shapes)
+
+
+def test_report_rejects_bad_date():
+    assert client.get("/api/report.pptx?as_of=2026-09-29").status_code == 422
