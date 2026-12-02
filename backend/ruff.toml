@@ -1,0 +1,6 @@
+# Lint settings: pyflakes (F), pycodestyle (E), import order (I), common bugs (B).
+line-length = 100
+target-version = "py311"
+
+[lint]
+select = ["E", "F", "I", "B"]
