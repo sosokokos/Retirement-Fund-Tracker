@@ -1,17 +1,14 @@
 """
-main.py - the FastAPI app: every HTTP endpoint lives here.
+main.py - the FastAPI app, every endpoint lives here
 
-Where it fits in the data flow:
-    data.py -> metrics.py -> rules.py -> THIS FILE -> JSON -> Vue dashboard (api.js)
-                                                 \\-> report.py -> PowerPoint
+Data flow: data.py -> metrics.py -> rules.py -> main.py -> JSON -> Vue dashboard (api.js)
+                                                      \\-> report.py -> PowerPoint
+Used by: uvicorn, frontend/src/api.js, tests/test_api.py
 
-Endpoints:
-    GET /api/plan                     sponsor info + the quarter-ends you can pick
-    GET /api/lineup?as_of=...         every fund's numbers, status and reasons
-    GET /api/history/{fund_code}      fund vs benchmark rebased to 100 (for the chart)
-    GET /api/report.pptx?as_of=...    the Plan Review PowerPoint 
-
-Called by: uvicorn (the web server), frontend/src/api.js, tests/test_api.py.
+GET /api/plan                   sponsor info + the quarter-ends you can pick
+GET /api/lineup?as_of=...       every fund's numbers, status and reasons
+GET /api/history/{fund_code}    fund vs benchmark rebased to 100 (for the chart)
+GET /api/report.pptx?as_of=...  the Plan Review PowerPoint
 """
 
 from datetime import date
@@ -27,7 +24,7 @@ from app.rules import evaluate_fund
 
 app = FastAPI(title="Fund Lineup Monitor")
 
-# Only the Vite dev server (the Vue frontend) may call this API from a browser.
+# only the Vite dev server (the Vue frontend) is allowed to call this from a browser
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173"],
@@ -35,21 +32,21 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-DECIMALS = 4  # rates are returned as decimals rounded to 4 places; the frontend formats them
+DECIMALS = 4  # rates go out as decimals rounded to 4 places, the frontend formats them
 WINDOW_YEARS = (1, 3, 5)
 
 
 def round_or_none(value: float | None) -> float | None:
-    """Round to 4 decimals, passing None through (used for missing metrics)."""
+    """Round to 4 decimals, leave None alone (missing metrics)"""
     return None if value is None else round(value, DECIMALS)
 
 
 def parse_as_of(as_of: date | None) -> date:
     """
-    Turn the optional ?as_of= query value into a valid review date.
+    Turn the optional ?as_of= value into a valid review date
 
-    Defaults to the last completed quarter-end. Anything that isn't a quarter-end
-    (Mar 31, Jun 30, Sep 30, Dec 31), or is in the future, is rejected with 422.
+    defaults to the last completed quarter-end
+    anything that isn't a quarter-end, or is in the future, gets a 422
     """
     if as_of is None:
         return last_quarter_end(date.today())
@@ -62,10 +59,10 @@ def parse_as_of(as_of: date | None) -> date:
 
 def window_metrics(prices: pd.Series, as_of: date) -> dict:
     """
-    Compute annualized return for 1/3/5 years, plus 3-year volatility and Sharpe.
+    Annualized return for 1/3/5 years, plus 3-year volatility and Sharpe
 
-    Any value is None when there isn't enough price history for that window.
-    Keys: return_1y, return_3y, return_5y, volatility_3y, sharpe_3y.
+    any value is None when there isn't enough price history for that window
+    keys: return_1y, return_3y, return_5y, volatility_3y, sharpe_3y
     """
     metrics = {}
     for years in WINDOW_YEARS:
@@ -84,10 +81,11 @@ def window_metrics(prices: pd.Series, as_of: date) -> dict:
 
 def build_lineup(as_of: date) -> dict:
     """
-    Build the full lineup result for one quarter-end: a list of funds plus a summary.
+    Build the full lineup for one quarter-end: a list of funds plus a summary
 
-    For each fund: compute metrics for the fund and its benchmark, then ask
-    rules.py for the status and checks. Used by /api/lineup and by report.py.
+    for each fund, work out metrics for the fund and its benchmark
+    then ask rules.py for the status and checks
+    used by /api/lineup and the PowerPoint endpoint
     """
     plan = load_plan()
     funds = []
@@ -101,7 +99,7 @@ def build_lineup(as_of: date) -> dict:
         fund_metrics = window_metrics(fund_prices, as_of)
         bench_metrics = window_metrics(bench_prices, as_of)
 
-        # rules.py expects these two keys for the fund and for its benchmark.
+        # rules.py wants these two keys for the fund and for its benchmark
         evaluation = evaluate_fund(
             {"annualized_return_3y": fund_metrics["return_3y"], "sharpe_3y": fund_metrics["sharpe_3y"]},
             {"annualized_return_3y": bench_metrics["return_3y"], "sharpe_3y": bench_metrics["sharpe_3y"]},
@@ -149,7 +147,7 @@ def build_lineup(as_of: date) -> dict:
 
 @app.get("/api/plan")
 def get_plan():
-    """Sponsor, plan type, default fund, MER date and the last 4 completed quarter-ends."""
+    """Sponsor, plan type, default fund, MER date and the last 4 completed quarter-ends"""
     plan = load_plan()
     return {
         "plan_id": plan["plan_id"],
@@ -163,20 +161,20 @@ def get_plan():
 
 @app.get("/api/lineup")
 def get_lineup(as_of: date | None = None):
-    """Every fund's returns, risk, MER, status and rule checks as of a quarter-end."""
+    """Every fund's returns, risk, MER, status and rule checks as of a quarter-end"""
     return build_lineup(parse_as_of(as_of))
 
 
 @app.get("/api/history/{fund_code}")
 def get_history(fund_code: str, as_of: date | None = None, years: int = Query(3, ge=1, le=5)):
     """
-    Fund and benchmark prices rebased to 100, for the performance chart.
+    Fund and benchmark prices rebased to 100, for the performance chart
 
-    Rebasing means dividing every price by the first price and multiplying by
-    100, so both lines start at 100 and the chart shows relative growth.
-    Example: prices 20 -> 22 become 100 -> 110.
-    If the fund has less history than `years`, all available history is
-    returned and "truncated" is true.
+    rebasing = divide every price by the first price, times 100
+    so both lines start at 100 and the chart shows relative growth
+    prices 20 -> 22 become 100 -> 110
+    if the fund has less history than `years` I return everything available
+    and set "truncated" to true
     """
     as_of = parse_as_of(as_of)
     fund = next((f for f in load_plan()["lineup"] if f["fund_code"] == fund_code), None)
@@ -185,7 +183,7 @@ def get_history(fund_code: str, as_of: date | None = None, years: int = Query(3,
 
     fund_prices = load_prices(fund["proxy_ticker"]).rename("fund")
     bench_prices = load_prices(fund["benchmark_ticker"]).rename("bench")
-    # Keep only days where both have a price, so the two lines start together.
+    # only keep days where both have a price so the two lines start together
     both = pd.concat([fund_prices, bench_prices], axis=1).dropna()
 
     window = trailing_window(both["fund"], as_of, years)
@@ -207,7 +205,7 @@ def get_history(fund_code: str, as_of: date | None = None, years: int = Query(3,
 
 @app.get("/api/report.pptx")
 def get_report(as_of: date | None = None):
-    """Download the 4-slide Plan Review PowerPoint for one quarter-end."""
+    """Download the 4-slide Plan Review PowerPoint for one quarter-end"""
     as_of = parse_as_of(as_of)
     deck_bytes = build_report(build_lineup(as_of), load_plan())
     return Response(

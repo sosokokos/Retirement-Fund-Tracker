@@ -1,14 +1,12 @@
 """
-refresh_prices.py - downloads daily prices from Yahoo Finance and saves them as CSVs.
+refresh_prices.py - downloads daily prices from Yahoo Finance and saves them as CSVs
 
-Where it fits in the data flow:
-    Yahoo Finance -> THIS SCRIPT -> prices/<TICKER>.csv -> data.py -> ...
+Data flow: Yahoo Finance -> refresh_prices.py -> prices/<TICKER>.csv -> data.py -> ...
+Used by: me, by hand (see "Getting started" in the README)
 
-This is the ONLY place in the project that talks to Yahoo. Run it by hand
-whenever you want fresher data:  python scripts/refresh_prices.py
-The saved CSVs are committed to git, so the app works without running this.
-
-Called by: a human (see "Getting started" in the README).
+This is the only place in the project that talks to Yahoo
+Run it whenever I want fresher data: python scripts/refresh_prices.py
+The CSVs are committed to git so the app works without running it
 """
 
 import sys
@@ -17,7 +15,7 @@ from pathlib import Path
 
 import yfinance
 
-# Make `from app.data import ...` work when running this file directly.
+# Make `from app.data import ...` work when running this file directly
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BACKEND_DIR))
 
@@ -29,12 +27,12 @@ RETRIES = 3
 
 def download_one_ticker(ticker: str):
     """
-    Download ~6 years of daily adjusted closes for one ticker.
+    Download ~6 years of daily adjusted closes for one ticker
 
     "Adjusted" means dividends are folded into the price (auto_adjust=True), so
     price changes equal total return. Retries a few times because Yahoo
     occasionally rate-limits. Returns a DataFrame with columns date,close, or
-    None if every attempt failed or returned no rows.
+    None if every attempt failed or returned no rows
     """
     for attempt in range(1, RETRIES + 1):
         try:
@@ -44,7 +42,7 @@ def download_one_ticker(ticker: str):
             if not history.empty:
                 closes = history["Close"].dropna()
                 frame = closes.rename("close").to_frame()
-                # Yahoo gives timezone-aware timestamps; keep just the calendar date.
+                # Yahoo gives timezone-aware timestamps; keep just the calendar date
                 frame.index = frame.index.tz_localize(None).normalize()
                 frame.index.name = "date"
                 return frame.reset_index()
@@ -55,7 +53,7 @@ def download_one_ticker(ticker: str):
 
 
 def main() -> int:
-    """Download every ticker in the plan, save CSVs, print a summary. Returns exit code."""
+    """Download every ticker in the plan, save CSVs, print a summary. Returns exit code"""
     prices_folder = BACKEND_DIR / "prices"
     prices_folder.mkdir(exist_ok=True)
 

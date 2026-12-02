@@ -1,7 +1,7 @@
 <!--
-  PerformanceChart.vue - line chart of fund vs benchmark, both rebased to 100.
-  Where it fits: shown inside FundDrawer.vue. It fetches its own data from
-  /api/history (through api.js) and has a 1Y / 3Y / 5Y toggle.
+  PerformanceChart.vue - line chart of fund vs benchmark, both rebased to 100
+  Shown inside FundDrawer.vue
+  Fetches its own data from /api/history (through api.js), has a 1Y / 3Y / 5Y toggle
 -->
 <script setup>
 import { computed, ref, watch } from 'vue'
@@ -25,7 +25,7 @@ const history = ref(null)
 const loading = ref(false)
 const errorMessage = ref('')
 
-// Reload whenever the fund, the as-of date or the 1Y/3Y/5Y choice changes.
+// reload whenever the fund, the as-of date or the 1Y/3Y/5Y choice changes
 watch(
   () => [props.fundCode, props.asOf, years.value],
   async () => {

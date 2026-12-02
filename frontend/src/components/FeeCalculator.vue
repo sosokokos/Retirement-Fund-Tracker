@@ -1,7 +1,7 @@
 <!--
-  FeeCalculator.vue - "What do fees cost a member?" Compares two MERs over time.
-  Where it fits: a card at the bottom of App.vue. Computed entirely in the browser;
-  it never calls the backend.
+  FeeCalculator.vue - "What do fees cost a member?", compares two MERs over time
+  Card at the bottom of App.vue
+  All computed in the browser, never calls the backend
 -->
 <script setup>
 import { computed, reactive } from 'vue'
@@ -13,7 +13,7 @@ import { formatMoney } from '../format'
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Legend)
 
-// Inputs, with the defaults from the spec. MERs are typed as percents (0.25 = 0.25%).
+// inputs with their default values, MERs are typed as percents (0.25 = 0.25%)
 const inputs = reactive({
   startingBalance: 50000,
   annualContribution: 5000,
@@ -23,9 +23,9 @@ const inputs = reactive({
   highMer: 1.25,
 })
 
-// Balance at the end of each year, from year 0 to `years`.
-// Each year: balance grows by (expected return - MER), then the contribution is added.
-// Example: $1,000 at 6% return and 1% MER, no contribution -> 1000 x 1.05 = $1,050.
+// balance at the end of each year, from year 0 to `years`
+// each year the balance grows by (expected return - MER), then the contribution goes in
+// $1,000 at 6% return and 1% MER, no contribution -> 1000 x 1.05 = $1,050
 function balancesByYear(merPercent) {
   const netRate = (inputs.expectedReturn - merPercent) / 100
   const balances = [inputs.startingBalance]

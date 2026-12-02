@@ -1,5 +1,5 @@
 """
-test_rules.py - checks rules.py: each rule, edge cases, and the 0/1/2/3-breach status.
+test_rules.py - checks rules.py: each rule, edge cases, and the 0/1/2/3-breach status
 
 Run with:  cd backend && pytest tests/test_rules.py -v
 """
@@ -13,7 +13,7 @@ GOOD_BENCH = {"annualized_return_3y": 0.08, "sharpe_3y": 0.60}
 
 
 def result_of(evaluation, rule):
-    """Return the 'result' ('breach'/'pass'/'n/a') of one named check."""
+    """Return the 'result' ('breach'/'pass'/'n/a') of one named check"""
     return next(check["result"] for check in evaluation["checks"] if check["rule"] == rule)
 
 
@@ -25,14 +25,14 @@ def test_zero_breaches_is_pass():
 
 
 def test_one_breach_is_watch():
-    # Only the fee is too high: 1.00% > 0.75%.
+    # Only the fee is too high: 1.00% > 0.75%
     evaluation = evaluate_fund(GOOD_FUND, GOOD_BENCH, 0.01, RULES, fees_only=False)
     assert evaluation["status"] == "Watch"
     assert result_of(evaluation, "mer") == "breach"
 
 
 def test_two_breaches_is_fail():
-    # Return trails by 0.97% (limit 0.50%) and fee is too high; Sharpe is fine.
+    # Return trails by 0.97% (limit 0.50%) and fee is too high; Sharpe is fine
     fund = {"annualized_return_3y": 0.0603, "sharpe_3y": 0.60}
     bench = {"annualized_return_3y": 0.0700, "sharpe_3y": 0.60}
     evaluation = evaluate_fund(fund, bench, 0.01, RULES, fees_only=False)
@@ -59,7 +59,7 @@ def test_excess_return_explanation_text():
 
 
 def test_exactly_at_the_limit_is_not_a_breach():
-    # excess = 0.0750 - 0.0800 = -0.005, exactly the limit: only BELOW the limit breaches.
+    # excess = 0.0750 - 0.0800 = -0.005, exactly the limit: only BELOW the limit breaches
     fund = {"annualized_return_3y": 0.075, "sharpe_3y": 0.40}
     bench = {"annualized_return_3y": 0.080, "sharpe_3y": 0.60}  # Sharpe diff exactly -0.20
     evaluation = evaluate_fund(fund, bench, 0.0075, RULES, fees_only=False)  # MER exactly at limit
@@ -83,7 +83,7 @@ def test_not_enough_history_is_not_applicable():
 
 
 def test_missing_sharpe_alone_is_not_applicable():
-    # Zero volatility makes a Sharpe ratio None; the return check still runs.
+    # Zero volatility makes a Sharpe ratio None; the return check still runs
     fund = {"annualized_return_3y": 0.04, "sharpe_3y": None}
     bench = {"annualized_return_3y": 0.04, "sharpe_3y": 0.5}
     evaluation = evaluate_fund(fund, bench, 0.0025, RULES, fees_only=False)
@@ -92,7 +92,7 @@ def test_missing_sharpe_alone_is_not_applicable():
 
 
 def test_fees_only_fund_skips_performance_rules():
-    # Terrible performance numbers are ignored for a fees-only fund.
+    # Terrible performance numbers are ignored for a fees-only fund
     fund = {"annualized_return_3y": -0.50, "sharpe_3y": -5}
     bench = {"annualized_return_3y": 0.10, "sharpe_3y": 1}
     evaluation = evaluate_fund(fund, bench, 0.0011, RULES, fees_only=True)

@@ -1,7 +1,7 @@
 <!--
-  FundDrawer.vue - a side panel that slides in when a table row is clicked.
-  Where it fits: opened by App.vue with the selected fund (from LineupTable.vue).
-  Shows the tickers, the PerformanceChart, and each rule check with its explanation.
+  FundDrawer.vue - side panel that slides in when a table row is clicked
+  Opened by App.vue with the selected fund (from LineupTable.vue)
+  Shows the tickers, the PerformanceChart and each rule check with its explanation
 -->
 <script setup>
 import { onMounted, onUnmounted } from 'vue'
@@ -14,14 +14,14 @@ defineProps({
 })
 const emit = defineEmits(['close'])
 
-// Close with the Escape key.
+// close with the Escape key
 function onKeydown(event) {
   if (event.key === 'Escape') emit('close')
 }
 onMounted(() => window.addEventListener('keydown', onKeydown))
 onUnmounted(() => window.removeEventListener('keydown', onKeydown))
 
-// One icon per check result: ✓ passed, ⚠ breached, — not applicable.
+// one icon per check result: ✓ passed, ⚠ breached, — not applicable
 const icons = { pass: '✓', breach: '⚠', 'n/a': '—' }
 </script>
 
@@ -113,7 +113,7 @@ h2 { font-size: 20px; color: var(--color-primary); }
 .n\/a .icon { color: var(--color-text-muted); }
 .check-label { font-weight: 600; }
 
-/* Slide-in animation */
+/* slide-in animation */
 .drawer-enter-active, .drawer-leave-active { transition: background var(--transition); }
 .drawer-enter-active .drawer, .drawer-leave-active .drawer { transition: transform 0.25s ease; }
 .drawer-enter-from, .drawer-leave-to { background: transparent; }

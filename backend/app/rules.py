@@ -1,28 +1,26 @@
 """
-rules.py - the plan's watchlist rules: turns numbers into Pass / Watch / Fail.
+rules.py - the watchlist rules that turn numbers into Pass / Watch / Fail
 
-Where it fits in the data flow:
-    metrics.py (numbers) -> main.py -> THIS FILE -> status + reasons -> API / PowerPoint
+Data flow: metrics.py (numbers) -> main.py -> rules.py -> status + reasons -> API / PowerPoint
+Used by: main.py (lineup endpoint), tests/test_rules.py
 
-Three rules are checked for every fund:
+Three rules run on every fund
     excess_return_3y  fund's 3-year annualized return minus its benchmark's
-    sharpe_3y         fund's 3-year Sharpe ratio minus its benchmark's
-    mer               the fund's annual fee compared with the plan's fee limit
+    sharpe_3y         fund's 3-year Sharpe minus its benchmark's
+    mer               fund's annual fee vs the plan's fee limit
 
-Each check returns a plain-English explanation, not just a verdict, because an
-advisor has to justify a "Fail" to a plan committee.
-
-Called by: main.py (lineup endpoint), tests/test_rules.py.
+Each check returns a plain-English explanation along with the verdict
+An advisor has to be able to justify a "Fail" to a plan committee
 """
 
 
 def format_percent(value: float, decimals: int = 2) -> str:
-    """Format a decimal as a percent string. Example: 0.0097 -> '0.97%'."""
+    """Decimal to percent text, 0.0097 -> '0.97%'"""
     return f"{abs(value) * 100:.{decimals}f}%"
 
 
 def not_applicable_check(rule: str, label: str, limit: float, reason: str) -> dict:
-    """Build a check that was skipped (no data, or the rule doesn't apply)."""
+    """Build a check that got skipped (no data, or the rule doesn't apply)"""
     return {
         "rule": rule,
         "label": label,
@@ -37,10 +35,10 @@ def check_excess_return(fund_return, bench_return, limit: float, fees_only: bool
     """
     Rule 1: did the fund keep up with its benchmark over 3 years?
 
-    value = fund 3-year annualized return - benchmark 3-year annualized return.
-    Breach when value is below `limit` (a negative number such as -0.005 = -0.50%).
-    Example: fund 6.03%, benchmark 7.00% -> value = -0.97%, limit -0.50% -> breach.
-    Not applicable to fees-only funds or when 3 years of history are missing.
+    value = fund 3-year annualized return - benchmark 3-year annualized return
+    breach when value is below `limit` (negative, e.g. -0.005 = -0.50%)
+    fund 6.03%, benchmark 7.00% -> value = -0.97%, limit -0.50% -> breach
+    n/a for fees-only funds or when there's less than 3 years of history
     """
     rule, label = "excess_return_3y", "3-yr return vs benchmark"
     if fees_only:
@@ -70,10 +68,10 @@ def check_sharpe(fund_sharpe, bench_sharpe, limit: float, fees_only: bool) -> di
     """
     Rule 2: did the fund earn its return efficiently (return per unit of risk)?
 
-    value = fund 3-year Sharpe - benchmark 3-year Sharpe.
-    Breach when value is below `limit` (e.g. -0.20).
-    Example: fund Sharpe 0.45, benchmark 0.80 -> value = -0.35 -> breach.
-    Not applicable to fees-only funds or when either Sharpe ratio is missing.
+    value = fund 3-year Sharpe - benchmark 3-year Sharpe
+    breach when value is below `limit` (e.g. -0.20)
+    fund Sharpe 0.45, benchmark 0.80 -> value = -0.35 -> breach
+    n/a for fees-only funds or when either Sharpe is missing
     """
     rule, label = "sharpe_3y", "3-yr Sharpe vs benchmark"
     if fees_only:
@@ -102,9 +100,10 @@ def check_mer(mer, max_mer: float) -> dict:
     """
     Rule 3: is the annual fee (MER) within the plan's limit?
 
-    Breach when the MER is ABOVE `max_mer`. Applies to every fund, including
-    fees-only funds. A missing (null) MER can't be judged, so it's n/a.
-    Example: MER 1.10%, limit 0.75% -> breach.
+    breach when the MER is above `max_mer`
+    applies to every fund, fees-only ones included
+    a missing (null) MER can't be judged so it's n/a
+    MER 1.10%, limit 0.75% -> breach
     """
     rule, label = "mer", "Management fee (MER)"
     if mer is None:
@@ -128,13 +127,13 @@ def evaluate_fund(
     fees_only: bool,
 ) -> dict:
     """
-    Run all three checks for one fund and assign its status.
+    Run all three checks for one fund and give it a status
 
-    fund_metrics / bench_metrics: dicts with "annualized_return_3y" and
-    "sharpe_3y" (either may be None when history is too short).
-    Status: 0 breaches = Pass, 1 = Watch, 2 or more = Fail.
-    "n/a" checks never count as breaches.
-    Example: one breach (fee too high) and two passes -> "Watch".
+    fund_metrics / bench_metrics are dicts with "annualized_return_3y" and
+    "sharpe_3y" (either can be None if history is too short)
+    0 breaches = Pass, 1 = Watch, 2 or more = Fail
+    "n/a" checks never count as breaches
+    one breach (fee too high) and two passes -> "Watch"
     """
     checks = [
         check_excess_return(

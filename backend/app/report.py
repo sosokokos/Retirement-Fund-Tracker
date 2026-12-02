@@ -1,14 +1,13 @@
 """
-report.py - builds the Plan Review PowerPoint with python-pptx.
+report.py - builds the Plan Review PowerPoint with python-pptx
 
-Where it fits in the data flow:
-    main.py build_lineup() -> THIS FILE -> .pptx bytes -> /api/report.pptx download
+Data flow: main.py build_lineup() -> report.py -> .pptx bytes -> /api/report.pptx download
+Used by: main.py (the /api/report.pptx endpoint), tests/test_api.py
 
-Four slides: title, lineup summary table, 3-year excess return bar chart, and
-the funds that need attention. Charts and tables are native PowerPoint objects
-(not pictures), so an advisor can edit them before a client meeting.
-
-Called by: main.py (the /api/report.pptx endpoint), tests/test_api.py.
+Four slides: title, lineup summary table, 3-year excess return bar chart,
+and the funds that need attention
+Tables and charts are native PowerPoint objects (not pictures) so an advisor
+can edit them before the client meeting
 """
 
 from datetime import date
@@ -21,7 +20,7 @@ from pptx.enum.chart import XL_AXIS_CROSSES, XL_CHART_TYPE, XL_LABEL_POSITION, X
 from pptx.enum.text import PP_ALIGN
 from pptx.util import Inches, Pt
 
-# Same palette as frontend/src/styles.css.
+# same colours as frontend/src/styles.css
 NAVY = RGBColor(0x1F, 0x3A, 0x5F)
 TEXT = RGBColor(0x1B, 0x24, 0x30)
 MUTED = RGBColor(0x66, 0x70, 0x85)
@@ -38,12 +37,12 @@ BLANK_LAYOUT = 6  # index of the empty layout in PowerPoint's default template
 
 
 def long_date(day: date) -> str:
-    """Example: date(2026, 9, 30) -> 'September 30, 2026' (no zero-padding on the day)."""
+    """Example: date(2026, 9, 30) -> 'September 30, 2026' (no zero-padding on the day)"""
     return f"{day:%B} {day.day}, {day.year}"
 
 
 def percent_text(value, decimals=1, signed=False) -> str:
-    """Format a decimal as text. Example: 0.0123 -> '1.2%'; signed: -0.0075, 2 -> '-0.75%'. None -> '—'."""
+    """Format a decimal as text. Example: 0.0123 -> '1.2%'; signed: -0.0075, 2 -> '-0.75%'. None -> '—'"""
     if value is None:
         return "—"
     sign = "+" if signed and value > 0 else ""
@@ -51,7 +50,7 @@ def percent_text(value, decimals=1, signed=False) -> str:
 
 
 def add_text(slide, left, top, width, height, text, size=18, bold=False, color=TEXT, align=None):
-    """Add a text box with one paragraph and return its text frame."""
+    """Add a text box with one paragraph and return its text frame"""
     box = slide.shapes.add_textbox(left, top, width, height)
     frame = box.text_frame
     frame.word_wrap = True
@@ -66,12 +65,12 @@ def add_text(slide, left, top, width, height, text, size=18, bold=False, color=T
 
 
 def add_slide_title(slide, text):
-    """Standard navy heading at the top of a content slide."""
+    """Standard navy heading at the top of a content slide"""
     add_text(slide, Inches(0.6), Inches(0.4), Inches(12), Inches(0.8), text, size=28, bold=True, color=NAVY)
 
 
 def build_title_slide(presentation, plan, as_of):
-    """Slide 1: navy background with the title, sponsor, plan type and date."""
+    """Slide 1: navy background with the title, sponsor, plan type and date"""
     slide = presentation.slides.add_slide(presentation.slide_layouts[BLANK_LAYOUT])
     background = slide.shapes.add_shape(1, 0, 0, SLIDE_WIDTH, SLIDE_HEIGHT)  # 1 = rectangle
     background.fill.solid()
@@ -89,7 +88,7 @@ def build_title_slide(presentation, plan, as_of):
 
 
 def build_summary_slide(presentation, funds):
-    """Slide 2: a native table with one row per fund; the Status cell is coloured."""
+    """Slide 2: a native table with one row per fund; the Status cell is coloured"""
     slide = presentation.slides.add_slide(presentation.slide_layouts[BLANK_LAYOUT])
     add_slide_title(slide, "Lineup summary")
 
@@ -131,16 +130,16 @@ def build_summary_slide(presentation, funds):
 
 
 def build_excess_chart_slide(presentation, funds):
-    """Slide 3: horizontal bar chart of 3-year excess return; green bars positive, red negative."""
+    """Slide 3: horizontal bar chart of 3-year excess return; green bars positive, red negative"""
     slide = presentation.slides.add_slide(presentation.slide_layouts[BLANK_LAYOUT])
     add_slide_title(slide, "3-year excess return by fund")
     add_text(slide, Inches(0.6), Inches(1.1), Inches(12), Inches(0.5),
              "Annualized fund return minus benchmark return. Positive = ahead of benchmark.",
              size=14, color=MUTED)
 
-    # Two series (ahead = green, behind = red) overlapped 100% so each fund gets one bar.
+    # Two series (ahead = green, behind = red) overlapped 100% so each fund gets one bar
     # Colouring a whole series is more reliable across PowerPoint/Keynote than
-    # colouring individual points. A missing value (not enough history) is charted as 0.
+    # colouring individual points. A missing value (not enough history) is charted as 0
     excess_values = [fund["excess_return_3y"] or 0 for fund in funds]
     chart_data = CategoryChartData()
     chart_data.categories = [fund["name"] for fund in funds]
@@ -155,10 +154,10 @@ def build_excess_chart_slide(presentation, funds):
 
     category_axis = chart.category_axis
     category_axis.reverse_order = True  # first fund at the top
-    # Put fund names at the far left, not next to the zero line where bars would cover them.
+    # Put fund names at the far left, not next to the zero line where bars would cover them
     category_axis.tick_label_position = XL_TICK_LABEL_POSITION.LOW
     category_axis.tick_labels.font.size = Pt(13)
-    # With reversed categories the value axis jumps to the top; this moves it back to the bottom.
+    # With reversed categories the value axis jumps to the top; this moves it back to the bottom
     category_axis.crosses = XL_AXIS_CROSSES.MAXIMUM
 
     value_axis = chart.value_axis
@@ -182,7 +181,7 @@ def build_excess_chart_slide(presentation, funds):
 
 
 def build_attention_slide(presentation, funds, plan, last_price_date):
-    """Slide 4: one bullet per Watch/Fail fund with its explanations, then sources and disclaimer."""
+    """Slide 4: one bullet per Watch/Fail fund with its explanations, then sources and disclaimer"""
     slide = presentation.slides.add_slide(presentation.slide_layouts[BLANK_LAYOUT])
     add_slide_title(slide, "Funds requiring attention")
 
@@ -222,9 +221,9 @@ def build_attention_slide(presentation, funds, plan, last_price_date):
 
 def build_report(lineup: dict, plan: dict) -> bytes:
     """
-    Build the whole deck and return it as .pptx file bytes.
+    Build the whole deck and return it as .pptx file bytes
 
-    `lineup` is the dict from main.build_lineup(); `plan` is from data.load_plan().
+    `lineup` is the dict from main.build_lineup(); `plan` is from data.load_plan()
     """
     presentation = Presentation()
     presentation.slide_width = SLIDE_WIDTH

@@ -1,9 +1,9 @@
 """
-make_fixtures.py - regenerates the tiny test data in this folder (plan.json + prices/*.csv).
+make_fixtures.py - regenerates the tiny test data in this folder (plan.json + prices/*.csv)
 
 The prices are made-up smooth curves (not real markets) so the test results are
 predictable. Run from backend/:  python tests/fixtures/make_fixtures.py
-The generated files are committed, so you only need to run this to change them.
+The generated files are committed, so you only need to run this to change them
 """
 
 import json
@@ -17,7 +17,7 @@ WEEKDAYS = pd.bdate_range("2020-01-01", "2026-12-31")
 
 
 def curve(daily_growth: float, wiggle: float, start_index: int = 0) -> pd.Series:
-    """Prices = 100 * exp(growth * day + wiggle * sin(day / 7)), starting at weekday `start_index`."""
+    """Prices = 100 * exp(growth * day + wiggle * sin(day / 7)), starting at weekday `start_index`"""
     days = WEEKDAYS[start_index:]
     values = [100 * math.exp(daily_growth * i + wiggle * math.sin(i / 7)) for i in range(len(days))]
     return pd.Series(values, index=days)

@@ -1,4 +1,4 @@
-# ci.yml - runs on every push and pull request: lint + test the backend, build the frontend.
+# ci.yml - runs on every push and pull request, lints and tests the backend, builds the frontend
 name: CI
 
 on:

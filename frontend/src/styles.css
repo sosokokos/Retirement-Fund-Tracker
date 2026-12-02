@@ -1,11 +1,11 @@
 /*
-  styles.css - global design tokens and shared base styles.
-  Where it fits: imported once by main.js. Every colour, spacing step and radius
-  used by the components comes from the CSS variables defined here.
+  styles.css - global design tokens and shared base styles
+  Imported once by main.js
+  Every colour, spacing step and radius the components use is a CSS variable defined here
 */
 
 :root {
-  /* Colours */
+  /* colours */
   --color-bg: #f6f7f9;
   --color-surface: #ffffff;
   --color-primary: #1f3a5f;
@@ -24,7 +24,7 @@
 
   --color-benchmark: #8a9bb0;
 
-  /* Spacing scale */
+  /* spacing scale */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -33,7 +33,7 @@
   --space-6: 32px;
   --space-7: 48px;
 
-  /* Shape */
+  /* shape */
   --radius: 12px;
   --radius-small: 8px;
   --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 4px 16px rgba(16, 24, 40, 0.06);
@@ -56,7 +56,7 @@ body {
   font-family: var(--font);
   font-size: 14px;
   line-height: 1.5;
-  /* Digits all have the same width, so columns of numbers line up. */
+  /* every digit gets the same width so columns of numbers line up */
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
 }
@@ -86,7 +86,7 @@ button {
   color: var(--color-text-muted);
 }
 
-/* Loading placeholder: a grey block with a soft moving highlight. */
+/* loading placeholder, a grey block with a soft moving highlight */
 .skeleton {
   border-radius: var(--radius-small);
   background: linear-gradient(90deg, #eceff3 25%, #f6f7f9 50%, #eceff3 75%);

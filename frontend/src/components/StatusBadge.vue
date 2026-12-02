@@ -1,7 +1,7 @@
 <!--
-  StatusBadge.vue - a small coloured pill showing Pass, Watch or Fail.
-  Where it fits: used by LineupTable.vue and FundDrawer.vue. It only DISPLAYS the
-  status; the backend (rules.py) decides it.
+  StatusBadge.vue - small coloured pill for Pass, Watch or Fail
+  Used by LineupTable.vue and FundDrawer.vue
+  It only displays the status, the backend (rules.py) decides it
 -->
 <script setup>
 defineProps({ status: { type: String, required: true } })

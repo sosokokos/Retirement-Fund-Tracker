@@ -1,6 +1,6 @@
 <!--
-  KpiCards.vue - four summary cards: funds in lineup, and the Pass / Watch / Fail counts.
-  Where it fits: shown by App.vue under the header; `summary` comes from /api/lineup.
+  KpiCards.vue - four summary cards: funds in lineup and the Pass / Watch / Fail counts
+  Shown by App.vue under the header, `summary` comes from /api/lineup
 -->
 <script setup>
 import { computed } from 'vue'

@@ -1,7 +1,7 @@
 """
-test_api.py - calls each API endpoint through FastAPI's TestClient (no real server needed).
+test_api.py - calls each API endpoint through FastAPI's TestClient (no real server needed)
 
-Uses the fixture data in tests/fixtures/ (see conftest.py).
+Uses the fixture data in tests/fixtures/ (see conftest.py)
 Run with:  cd backend && pytest tests/test_api.py -v
 """
 
@@ -16,7 +16,7 @@ client = TestClient(app)
 
 
 def get_fund(lineup_json, fund_code):
-    """Pick one fund's dict out of the /api/lineup response."""
+    """Pick one fund's dict out of the /api/lineup response"""
     return next(fund for fund in lineup_json["funds"] if fund["fund_code"] == fund_code)
 
 
@@ -28,7 +28,7 @@ def test_plan_endpoint():
     assert body["default_fund"] == "GOOD_FUND"
     assert body["mer_as_of"] == "2026-12-01"
     assert len(body["as_of_options"]) == 4
-    # Newest first, and each option is a quarter-end (month-day is one of four).
+    # Newest first, and each option is a quarter-end (month-day is one of four)
     assert body["as_of_options"] == sorted(body["as_of_options"], reverse=True)
     assert all(day[5:] in {"03-31", "06-30", "09-30", "12-31"} for day in body["as_of_options"])
 
@@ -115,7 +115,7 @@ def test_report_is_a_valid_four_slide_deck():
 
     deck = Presentation(BytesIO(response.content))
     assert len(deck.slides) == 4
-    # Slide 2 has a native table (header + 3 funds); slide 3 has a native chart.
+    # Slide 2 has a native table (header + 3 funds); slide 3 has a native chart
     assert any(shape.has_table and len(shape.table.rows) == 4 for shape in deck.slides[1].shapes)
     assert any(shape.has_chart for shape in deck.slides[2].shapes)
 

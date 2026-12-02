@@ -1,7 +1,7 @@
 <!--
-  App.vue - the single page: header, KPI cards, lineup table, drawer, fee calculator, footer.
-  Where it fits: mounted by main.js. It loads data through api.js and passes it down
-  to the components. Holds the page state: selected quarter-end and selected fund.
+  App.vue - the single page: header, KPI cards, lineup table, drawer, fee calculator, footer
+  Mounted by main.js, loads data through api.js and passes it down to the components
+  Holds the page state: selected quarter-end and selected fund
 -->
 <script setup>
 import { onMounted, ref, watch } from 'vue'
@@ -43,7 +43,7 @@ onMounted(async () => {
   }
 })
 
-// Whenever the as-of dropdown changes (including the first time it's set), reload.
+// reload whenever the as-of dropdown changes (including the first time it's set)
 watch(asOf, (value) => {
   selectedFund.value = null
   if (value) loadLineup()

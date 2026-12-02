@@ -1,7 +1,8 @@
 <!--
-  LineupTable.vue - the main table: one row per fund, sortable, rows are clickable.
-  Where it fits: shown by App.vue; `funds` comes from /api/lineup. Clicking a row
-  emits "select" so App.vue opens FundDrawer.vue. Status cells use StatusBadge.vue.
+  LineupTable.vue - the main table, one row per fund, sortable, rows are clickable
+  Shown by App.vue, `funds` comes from /api/lineup
+  Clicking a row emits "select" so App.vue opens FundDrawer.vue
+  Status cells use StatusBadge.vue
 -->
 <script setup>
 import { computed, ref } from 'vue'
@@ -14,7 +15,7 @@ const props = defineProps({
 })
 const emit = defineEmits(['select'])
 
-// Each column: header text, the field to sort by, and whether it holds a number.
+// each column: header text, the field to sort by, and whether it's a number
 const columns = [
   { label: 'Fund', key: 'name', numeric: false },
   { label: 'Asset Class', key: 'asset_class', numeric: false },
@@ -30,7 +31,7 @@ const columns = [
 const sortKey = ref(null) // null = keep the plan's original order
 const sortAscending = ref(true)
 
-// Status sorts by severity (Pass < Watch < Fail), not alphabetically.
+// status sorts by severity (Pass < Watch < Fail), not alphabetically
 const statusRank = { Pass: 0, Watch: 1, Fail: 2 }
 
 function sortValue(fund, key) {
@@ -52,7 +53,7 @@ const sortedFunds = computed(() => {
   return [...props.funds].sort((a, b) => {
     const left = sortValue(a, sortKey.value)
     const right = sortValue(b, sortKey.value)
-    // Missing values (null) always go to the bottom, whichever way we sort.
+    // missing values (null) always go to the bottom whichever way we sort
     if (left === null && right === null) return 0
     if (left === null) return 1
     if (right === null) return -1
