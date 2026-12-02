@@ -3,7 +3,7 @@
   "sponsor_name": "Acme Manufacturing Ltd.",
   "plan_type": "DC Pension Plan",
   "default_fund": "BAL_MOD",
-  "mer_as_of": null,
+  "mer_as_of": "2026-12-01",
   "rules": {
     "max_excess_shortfall_3y": -0.005,
     "max_sharpe_shortfall_3y": -0.2,
@@ -16,8 +16,8 @@
       "asset_class": "Cash",
       "proxy_ticker": "CASH.TO",
       "benchmark_ticker": "CASH.TO",
-      "mer": null,
-      "mer_source": null,
+      "mer": 0.0011,
+      "mer_source": "https://www.globalx.ca/product/cash",
       "fees_only": true
     },
     {
@@ -26,8 +26,8 @@
       "asset_class": "Fixed Income",
       "proxy_ticker": "ZAG.TO",
       "benchmark_ticker": "XBB.TO",
-      "mer": null,
-      "mer_source": null,
+      "mer": 0.0009,
+      "mer_source": "https://df.bmogam.com/assets/static/etf-profiles-pdfs/BMO%20Aggregate%20Bond%20Index%20ETF_Factsheet_EN_ZAG.pdf",
       "fees_only": false
     },
     {
@@ -36,8 +36,8 @@
       "asset_class": "Canadian Equity",
       "proxy_ticker": "XIU.TO",
       "benchmark_ticker": "XIC.TO",
-      "mer": null,
-      "mer_source": null,
+      "mer": 0.0017,
+      "mer_source": "https://www.blackrock.com/ca/investors/en/products/239832/ishares-sptsx-60-index-etf",
       "fees_only": false
     },
     {
@@ -46,8 +46,8 @@
       "asset_class": "US Equity",
       "proxy_ticker": "VFV.TO",
       "benchmark_ticker": "XUS.TO",
-      "mer": null,
-      "mer_source": null,
+      "mer": 0.0008,
+      "mer_source": "https://www.vanguard.ca/en/investor/products/products-group/etfs/VFV",
       "fees_only": false
     },
     {
@@ -56,8 +56,8 @@
       "asset_class": "International Equity",
       "proxy_ticker": "XEF.TO",
       "benchmark_ticker": "ZEA.TO",
-      "mer": null,
-      "mer_source": null,
+      "mer": 0.0022,
+      "mer_source": "https://www.blackrock.com/ca/investors/en/products/251421/ishares-msci-eafe-imi-index-etf",
       "fees_only": false
     },
     {
@@ -66,8 +66,8 @@
       "asset_class": "Asset Allocation",
       "proxy_ticker": "VCNS.TO",
       "benchmark_ticker": "XCNS.TO",
-      "mer": null,
-      "mer_source": null,
+      "mer": 0.0022,
+      "mer_source": "https://www.vanguard.ca/en/investor/products/products-group/etfs/VCNS",
       "fees_only": false
     },
     {
@@ -76,8 +76,8 @@
       "asset_class": "Asset Allocation",
       "proxy_ticker": "VBAL.TO",
       "benchmark_ticker": "XBAL.TO",
-      "mer": null,
-      "mer_source": null,
+      "mer": 0.0022,
+      "mer_source": "https://www.vanguard.ca/en/investor/products/products-group/etfs/VBAL",
       "fees_only": false
     },
     {
@@ -86,8 +86,8 @@
       "asset_class": "Asset Allocation",
       "proxy_ticker": "VGRO.TO",
       "benchmark_ticker": "XGRO.TO",
-      "mer": null,
-      "mer_source": null,
+      "mer": 0.0022,
+      "mer_source": "https://www.vanguard.ca/en/investor/products/products-group/etfs/VGRO",
       "fees_only": false
     },
     {
@@ -96,8 +96,8 @@
       "asset_class": "Asset Allocation",
       "proxy_ticker": "VEQT.TO",
       "benchmark_ticker": "XEQT.TO",
-      "mer": null,
-      "mer_source": null,
+      "mer": 0.0022,
+      "mer_source": "https://www.vanguard.ca/en/investor/products/products-group/etfs/VEQT",
       "fees_only": false
     }
   ]
