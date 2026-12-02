@@ -17,7 +17,7 @@ from io import BytesIO
 from pptx import Presentation
 from pptx.chart.data import CategoryChartData
 from pptx.dml.color import RGBColor
-from pptx.enum.chart import XL_CHART_TYPE, XL_LABEL_POSITION
+from pptx.enum.chart import XL_AXIS_CROSSES, XL_CHART_TYPE, XL_LABEL_POSITION, XL_TICK_LABEL_POSITION
 from pptx.enum.text import PP_ALIGN
 from pptx.util import Inches, Pt
 
@@ -138,36 +138,47 @@ def build_excess_chart_slide(presentation, funds):
              "Annualized fund return minus benchmark return. Positive = ahead of benchmark.",
              size=14, color=MUTED)
 
+    # Two series (ahead = green, behind = red) overlapped 100% so each fund gets one bar.
+    # Colouring a whole series is more reliable across PowerPoint/Keynote than
+    # colouring individual points. A missing value (not enough history) is charted as 0.
+    excess_values = [fund["excess_return_3y"] or 0 for fund in funds]
     chart_data = CategoryChartData()
     chart_data.categories = [fund["name"] for fund in funds]
-    # A missing value (not enough history) is charted as 0.
-    chart_data.add_series("Excess return", [fund["excess_return_3y"] or 0 for fund in funds])
+    chart_data.add_series("Ahead of benchmark", [v if v >= 0 else None for v in excess_values])
+    chart_data.add_series("Behind benchmark", [v if v < 0 else None for v in excess_values])
     chart_shape = slide.shapes.add_chart(
         XL_CHART_TYPE.BAR_CLUSTERED, Inches(0.6), Inches(1.7), Inches(12), Inches(5.3), chart_data
     )
     chart = chart_shape.chart
+    chart.has_title = False
     chart.has_legend = False
-    chart.category_axis.reverse_order = True  # first fund at the top
-    chart.category_axis.tick_labels.font.size = Pt(13)
-    chart.value_axis.tick_labels.font.size = Pt(12)
-    chart.value_axis.tick_labels.number_format = "0.0%"
-    chart.value_axis.tick_labels.number_format_is_linked = False
-    chart.value_axis.has_major_gridlines = False
+
+    category_axis = chart.category_axis
+    category_axis.reverse_order = True  # first fund at the top
+    # Put fund names at the far left, not next to the zero line where bars would cover them.
+    category_axis.tick_label_position = XL_TICK_LABEL_POSITION.LOW
+    category_axis.tick_labels.font.size = Pt(13)
+    # With reversed categories the value axis jumps to the top; this moves it back to the bottom.
+    category_axis.crosses = XL_AXIS_CROSSES.MAXIMUM
+
+    value_axis = chart.value_axis
+    value_axis.tick_labels.font.size = Pt(12)
+    value_axis.tick_labels.number_format = "0.0%"
+    value_axis.tick_labels.number_format_is_linked = False
+    value_axis.has_major_gridlines = False
 
     plot = chart.plots[0]
     plot.gap_width = 60
+    plot.overlap = 100
     plot.has_data_labels = True
     plot.data_labels.number_format = "+0.00%;-0.00%;0.00%"
     plot.data_labels.number_format_is_linked = False
     plot.data_labels.font.size = Pt(12)
     plot.data_labels.position = XL_LABEL_POSITION.OUTSIDE_END
-    series = plot.series[0]
-    series.invert_if_negative = False
-    for index, fund in enumerate(funds):
-        point = series.points[index]
-        point.format.fill.solid()
-        positive = (fund["excess_return_3y"] or 0) >= 0
-        point.format.fill.fore_color.rgb = STATUS_COLORS["Pass"] if positive else STATUS_COLORS["Fail"]
+    for series, color in zip(plot.series, (STATUS_COLORS["Pass"], STATUS_COLORS["Fail"]), strict=True):
+        series.invert_if_negative = False
+        series.format.fill.solid()
+        series.format.fill.fore_color.rgb = color
 
 
 def build_attention_slide(presentation, funds, plan, last_price_date):
