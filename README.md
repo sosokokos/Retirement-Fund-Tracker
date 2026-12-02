@@ -4,8 +4,6 @@ A dashboard for reviewing the investment lineup of an employer's DC pension or G
 
 > Group plan funds aren't publicly traded, so each fund in the lineup is represented by a real Canadian ETF in the same asset class. The plan sponsor is fictional. Market data comes from Yahoo Finance via `yfinance` and may be delayed. For illustration only; not investment advice.
 
-![Screenshot](docs/screenshot.png)
-
 ## Features
 
 - Nine-fund lineup (cash, bonds, equities, and four asset-allocation portfolios), each compared with a matching benchmark ETF
@@ -58,10 +56,7 @@ refresh_prices.py ──► prices/*.csv ──► data.py ──► metrics.py 
 ```
 backend/   app/ (main, data, metrics, rules, report), plan.json, prices/, scripts/, tests/
 frontend/  src/ (App.vue, api.js, format.js, styles.css, components/)
-docs/      TECHNICAL_REFERENCE.md, LEARNING_GUIDE.md, BUILD_SPEC.md
 ```
-
-More detail: [technical reference](docs/TECHNICAL_REFERENCE.md) · [learning guide](docs/LEARNING_GUIDE.md).
 
 ## Key concepts
 
@@ -82,7 +77,7 @@ More detail: [technical reference](docs/TECHNICAL_REFERENCE.md) · [learning gui
 ## Notes
 
 - MERs come from each ETF provider's official fund page (sources in `backend/plan.json`). They are as of the date in `mer_as_of` and change over time.
-- AI assistance (Claude Code) was used during development; the original build instructions are in `docs/BUILD_SPEC.md`.
+- AI assistance (Claude Code) was used during development.
 
 ## What's next
 
