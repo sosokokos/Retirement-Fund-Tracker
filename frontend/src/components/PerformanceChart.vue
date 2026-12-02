@@ -122,7 +122,7 @@ const chartOptions = {
   transition: background var(--transition), color var(--transition);
 }
 .toggle button.active { background: var(--color-surface); color: var(--color-primary); box-shadow: 0 1px 2px rgba(16, 24, 40, 0.1); }
-.chart-box { position: relative; height: 260px; }
+.chart-box { position: relative; height: 260px; min-width: 0; }
 .fill { height: 100%; }
 .note { font-size: 12px; margin-bottom: var(--space-2); }
 </style>

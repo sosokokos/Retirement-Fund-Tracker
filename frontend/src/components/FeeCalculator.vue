@@ -111,7 +111,7 @@ const fields = [
 
 <style scoped>
 .intro { margin: var(--space-1) 0 var(--space-4); }
-.layout { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5); align-items: start; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-5); align-items: start; }
 .inputs { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
 label { display: flex; flex-direction: column; gap: var(--space-1); font-size: 12px; }
 input {
@@ -128,9 +128,10 @@ input:focus { outline: none; border-color: var(--color-primary); box-shadow: 0 0
 .amount { font-size: 20px; font-weight: 600; }
 .difference { margin-top: var(--space-4); padding: var(--space-4); border-radius: var(--radius-small); background: var(--color-fail-bg); }
 .big { font-size: 36px; font-weight: 700; color: var(--color-fail); line-height: 1.2; }
-.chart-box { position: relative; height: 320px; }
+.left { min-width: 0; }
+.chart-box { position: relative; height: 320px; min-width: 0; }
 
 @media (max-width: 900px) {
-  .layout { grid-template-columns: 1fr; }
+  .layout { grid-template-columns: minmax(0, 1fr); }
 }
 </style>
