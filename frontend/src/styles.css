@@ -1,0 +1,100 @@
+/*
+  styles.css - global design tokens and shared base styles.
+  Where it fits: imported once by main.js. Every colour, spacing step and radius
+  used by the components comes from the CSS variables defined here.
+*/
+
+:root {
+  /* Colours */
+  --color-bg: #f6f7f9;
+  --color-surface: #ffffff;
+  --color-primary: #1f3a5f;
+  --color-primary-hover: #17304f;
+  --color-text: #1b2430;
+  --color-text-muted: #667085;
+  --color-border: #e4e7ec;
+  --color-row-hover: #f3f6fa;
+
+  --color-pass: #1e8e5a;
+  --color-pass-bg: #e3f4ec;
+  --color-watch: #c98a00;
+  --color-watch-bg: #fbf0d6;
+  --color-fail: #c0392b;
+  --color-fail-bg: #fae3e0;
+
+  --color-benchmark: #8a9bb0;
+
+  /* Spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  /* Shape */
+  --radius: 12px;
+  --radius-small: 8px;
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 4px 16px rgba(16, 24, 40, 0.06);
+  --shadow-drawer: -8px 0 32px rgba(16, 24, 40, 0.16);
+
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --transition: 0.18s ease;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.5;
+  /* Digits all have the same width, so columns of numbers line up. */
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, p {
+  margin: 0;
+}
+
+button {
+  font-family: inherit;
+}
+
+.card {
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-5);
+}
+
+.card-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+/* Loading placeholder: a grey block with a soft moving highlight. */
+.skeleton {
+  border-radius: var(--radius-small);
+  background: linear-gradient(90deg, #eceff3 25%, #f6f7f9 50%, #eceff3 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite linear;
+}
+
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
